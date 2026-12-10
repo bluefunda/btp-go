@@ -5,7 +5,7 @@ go 1.26.6
 require (
 	github.com/bluefunda/btp-go/connectivity v0.1.3
 	github.com/bluefunda/btp-go/destination v0.3.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 )
 
 require golang.org/x/sys v0.50.0 // indirect
