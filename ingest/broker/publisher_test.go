@@ -270,11 +270,18 @@ func TestPublisherSubmitReturnsErrQueueFullWhenSaturated(t *testing.T) {
 	js := &blockingJS{release: block}
 	p := NewPublisher(js, PublisherOptions{QueueSize: 2, Concurrency: 1, Logger: testLogger()})
 
-	// One submission is picked up by the single worker and blocks there;
-	// two more fill the queue.
-	for i := range 3 {
+	// One submission is picked up by the single worker and blocks there.
+	// Wait until it has been, or it may still sit in the queue when the
+	// next two arrive, and the third would find the queue full.
+	if _, err := p.Submit(testSubmission()); err != nil {
+		t.Fatalf("Submit() #1 = %v, want nil", err)
+	}
+	waitFor(t, func() bool { return p.Stats().InFlight == 1 })
+
+	// Two more fill the queue.
+	for i := range 2 {
 		if _, err := p.Submit(testSubmission()); err != nil {
-			t.Fatalf("Submit() #%d = %v, want nil", i+1, err)
+			t.Fatalf("Submit() #%d = %v, want nil", i+2, err)
 		}
 	}
 	waitFor(t, func() bool { return p.Stats().Queued == 2 })
