@@ -118,7 +118,7 @@ func dialOnce(ctx context.Context, cfg Config, dest *destination.Destination) (*
 
 	sshCfg, err := SSHConfigFromDestination(dest)
 	if err != nil {
-		conn.Close()
+		_ = conn.Close()
 		return nil, err
 	}
 	if cfg.HostKeyCallback != nil {
@@ -128,7 +128,7 @@ func dialOnce(ctx context.Context, cfg Config, dest *destination.Destination) (*
 	hostPort := net.JoinHostPort(dest.Host, dest.Port)
 	sshConn, chans, reqs, err := ssh.NewClientConn(conn, hostPort, sshCfg)
 	if err != nil {
-		conn.Close()
+		_ = conn.Close()
 		return nil, fmt.Errorf("ssh: %w", err)
 	}
 	return ssh.NewClient(sshConn, chans, reqs), nil

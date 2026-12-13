@@ -80,7 +80,7 @@ func sftpCountHandler(destClient *destination.Client, dialer *connectivity.Diale
 			writeJSON(w, http.StatusInternalServerError, errResponse{Error: fmt.Sprintf("socks5 dial: %v", err)})
 			return
 		}
-		defer conn.Close()
+		defer func() { _ = conn.Close() }()
 
 		// Step 4: Build ssh.ClientConfig.
 		sshCfg, err := buildSSHConfig(dest)
@@ -99,7 +99,7 @@ func sftpCountHandler(destClient *destination.Client, dialer *connectivity.Diale
 			return
 		}
 		sshClient := ssh.NewClient(sshConn, chans, reqs)
-		defer sshClient.Close()
+		defer func() { _ = sshClient.Close() }()
 
 		// Step 6: Open SFTP client.
 		sftpClient, err := sftp.NewClient(sshClient)
@@ -108,7 +108,7 @@ func sftpCountHandler(destClient *destination.Client, dialer *connectivity.Diale
 			writeJSON(w, http.StatusInternalServerError, errResponse{Error: fmt.Sprintf("sftp client: %v", err)})
 			return
 		}
-		defer sftpClient.Close()
+		defer func() { _ = sftpClient.Close() }()
 
 		// Step 7: ReadDir and count.
 		remotePath := dest.Properties["RemotePath"]

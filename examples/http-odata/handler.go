@@ -86,7 +86,7 @@ func (h *odataHandler) readHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadGateway, errResponse{Error: err.Error()})
 		return
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	slog.InfoContext(ctx, "odata read", "destination", destName, "path", path, "status", resp.StatusCode)
 	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))
@@ -152,7 +152,7 @@ func (h *odataHandler) writeHandler(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadGateway, errResponse{Error: err.Error()})
 		return
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	slog.InfoContext(ctx, "odata write", "destination", destName, "path", path, "status", resp.StatusCode)
 	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))

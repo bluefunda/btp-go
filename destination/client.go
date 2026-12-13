@@ -72,7 +72,7 @@ func (c *Client) Find(ctx context.Context, name string) (*Destination, error) {
 	if err != nil {
 		return nil, fmt.Errorf("destination: request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	raw, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {
@@ -137,7 +137,7 @@ func (c *Client) listScope(ctx context.Context, tok, scope string) ([]Destinatio
 	if err != nil {
 		return nil, fmt.Errorf("destination: %s request: %w", scope, err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	raw, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {

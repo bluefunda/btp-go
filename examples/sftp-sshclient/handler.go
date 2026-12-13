@@ -69,7 +69,7 @@ func sftpCountHandler(destClient *destination.Client, dialer *connectivity.Diale
 			writeJSON(w, http.StatusInternalServerError, errResponse{Error: fmt.Sprintf("ssh dial: %v", err)})
 			return
 		}
-		defer sshc.Close()
+		defer func() { _ = sshc.Close() }()
 
 		sftpClient, err := sftp.NewClient(sshc)
 		if err != nil {
@@ -77,7 +77,7 @@ func sftpCountHandler(destClient *destination.Client, dialer *connectivity.Diale
 			writeJSON(w, http.StatusInternalServerError, errResponse{Error: fmt.Sprintf("sftp client: %v", err)})
 			return
 		}
-		defer sftpClient.Close()
+		defer func() { _ = sftpClient.Close() }()
 
 		remotePath := dest.Properties["RemotePath"]
 		if remotePath == "" {

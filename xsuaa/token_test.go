@@ -33,7 +33,7 @@ func TestToken_SuccessfulFetch(t *testing.T) {
 			t.Errorf("expected grant_type=client_credentials, got %q", r.FormValue("grant_type"))
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(tokenResponse("tok-abc", 3600))
+		_, _ = w.Write(tokenResponse("tok-abc", 3600))
 	}))
 	defer srv.Close()
 
@@ -57,7 +57,7 @@ func TestToken_CachingServerCalledOnce(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(tokenResponse("cached-token", 3600))
+		_, _ = w.Write(tokenResponse("cached-token", 3600))
 	}))
 	defer srv.Close()
 
@@ -90,9 +90,9 @@ func TestToken_ExpiredTokenTriggersRefetch(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		if n == 1 {
 			// Very short expiry (1s) minus skew(60s) = already expired immediately.
-			w.Write(tokenResponse("first-token", 1))
+			_, _ = w.Write(tokenResponse("first-token", 1))
 		} else {
-			w.Write(tokenResponse("second-token", 3600))
+			_, _ = w.Write(tokenResponse("second-token", 3600))
 		}
 	}))
 	defer srv.Close()
@@ -131,7 +131,7 @@ func TestToken_ConcurrentCallsCoalesce(t *testing.T) {
 		calls.Add(1)
 		<-unblock // hold until we release all goroutines
 		w.Header().Set("Content-Type", "application/json")
-		w.Write(tokenResponse("coalesced-token", 3600))
+		_, _ = w.Write(tokenResponse("coalesced-token", 3600))
 	}))
 	defer srv.Close()
 

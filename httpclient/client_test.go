@@ -73,7 +73,7 @@ func TestNew_AttachesAuthHeader(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if got, want := gotAuth, "Bearer tok-abc"; got != want {
 		t.Errorf("Authorization: got %q, want %q", got, want)
@@ -104,7 +104,7 @@ func TestNew_BasicAuthentication(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	want := "Basic " + base64.StdEncoding.EncodeToString([]byte("alice:s3cr3t"))
 	if gotAuth != want {
@@ -128,7 +128,7 @@ func TestNew_BasicAuthentication_PropertiesFallback(t *testing.T) {
 	}
 	client, base, _ := New(d, Config{})
 	resp, _ := client.Get(base + "/")
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	want := "Basic " + base64.StdEncoding.EncodeToString([]byte("bob:pass"))
 	if gotAuth != want {
@@ -145,7 +145,7 @@ func TestNew_NoAuthWhenAuthTokensEmpty(t *testing.T) {
 
 	client, base, _ := New(fakeDest(srv.URL, "Internet", ""), Config{})
 	resp, _ := client.Get(base + "/")
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if gotAuth != "" {
 		t.Errorf("expected no Authorization, got %q", gotAuth)
@@ -163,7 +163,7 @@ func TestNew_DoesNotOverrideCallerProvidedAuth(t *testing.T) {
 	req, _ := http.NewRequest("GET", base+"/", nil)
 	req.Header.Set("Authorization", "Bearer from-caller")
 	resp, _ := client.Do(req)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if gotAuth != "Bearer from-caller" {
 		t.Errorf("caller auth not preserved: got %q", gotAuth)
@@ -181,7 +181,7 @@ func TestNew_ExtraHeadersApplied(t *testing.T) {
 		ExtraHeaders: http.Header{"Accept": []string{"application/json"}},
 	})
 	resp, _ := client.Get(base + "/")
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	if gotAccept != "application/json" {
 		t.Errorf("Accept: got %q, want application/json", gotAccept)
@@ -204,13 +204,13 @@ func TestNew_CookieJarEnabledByDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 
 	resp2, err := client.Get(base + "/")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp2.Body.Close()
+	defer func() { _ = resp2.Body.Close() }()
 	if got := resp2.Header.Get("X-Echo-Cookie"); got != "s1" {
 		t.Errorf("cookie not retained across requests: got %q", got)
 	}
@@ -324,7 +324,7 @@ func TestNew_HTTPProxyMode(t *testing.T) {
 			w.WriteHeader(http.StatusBadGateway)
 			return
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		for k, vs := range resp.Header {
 			for _, v := range vs {
 				w.Header().Add(k, v)
@@ -358,7 +358,7 @@ func TestNew_HTTPProxyMode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	if !upstreamHit {
 		t.Error("upstream not hit through proxy")
@@ -373,12 +373,6 @@ func TestNew_HTTPProxyMode(t *testing.T) {
 		t.Error("upstream response not delivered to client")
 	}
 }
-
-// fakeBody is a minimal request body used to confirm Body is preserved
-// when our middleware clones the request.
-type fakeBody struct{ s string }
-
-func (f *fakeBody) Read(p []byte) (int, error) { return strings.NewReader(f.s).Read(p) }
 
 func TestNew_PreservesRequestBody(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -395,5 +389,5 @@ func TestNew_PreservesRequestBody(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp.Body.Close()
+	_ = resp.Body.Close()
 }

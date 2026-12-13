@@ -149,7 +149,7 @@ func (s *clientCredentialsSource) fetch(ctx context.Context) (tokenEntry, error)
 	if err != nil {
 		return tokenEntry{}, fmt.Errorf("token request: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	raw, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK {

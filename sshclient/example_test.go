@@ -38,7 +38,7 @@ func Example_dial() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer sshc.Close()
+	defer func() { _ = sshc.Close() }()
 
 	// sshc is *ssh.Client — wrap with pkg/sftp, run a session, port-forward, etc.
 }
