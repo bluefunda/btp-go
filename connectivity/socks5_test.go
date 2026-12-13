@@ -37,9 +37,9 @@ func (c *ctxCheckTokenSource) Token(ctx context.Context) (string, error) {
 func runMiniServer(t *testing.T, fn func(server net.Conn)) net.Conn {
 	t.Helper()
 	client, server := net.Pipe()
-	t.Cleanup(func() { client.Close(); server.Close() })
+	t.Cleanup(func() { _ = client.Close(); _ = server.Close() })
 	go func() {
-		defer server.Close()
+		defer func() { _ = server.Close() }()
 		fn(server)
 	}()
 	return client

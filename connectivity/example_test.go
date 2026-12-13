@@ -25,7 +25,7 @@ func ExampleDialer_Dial() {
 		}
 		return
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	// conn is a plain net.Conn; layer SSH, SFTP, or any protocol on top.
 	_ = conn
 }

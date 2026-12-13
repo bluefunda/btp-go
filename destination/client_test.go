@@ -47,7 +47,7 @@ func newTestServer(t *testing.T, status int, body interface{}) *httptest.Server 
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
-		json.NewEncoder(w).Encode(body)
+		_ = json.NewEncoder(w).Encode(body)
 	}))
 }
 
@@ -205,10 +205,10 @@ func listFixture(t *testing.T, subaccountBody, instanceBody interface{}) *httpte
 			t.Error("missing Authorization header")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case r.URL.Path == "/destination-configuration/v1/subaccountDestinations":
+		switch r.URL.Path {
+		case "/destination-configuration/v1/subaccountDestinations":
 			json.NewEncoder(w).Encode(subaccountBody) //nolint:errcheck
-		case r.URL.Path == "/destination-configuration/v1/instanceDestinations":
+		case "/destination-configuration/v1/instanceDestinations":
 			json.NewEncoder(w).Encode(instanceBody) //nolint:errcheck
 		default:
 			t.Errorf("unexpected path: %s", r.URL.Path)

@@ -69,7 +69,7 @@ func (d *Dialer) Dial(ctx context.Context, virtualHost string, virtualPort uint1
 	}
 
 	if err := handshake(dialCtx, conn, d.cfg.TokenSource, virtualHost, virtualPort, locationID); err != nil {
-		conn.Close()
+		_ = conn.Close()
 		return nil, err
 	}
 	return conn, nil

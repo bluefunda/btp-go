@@ -180,7 +180,7 @@ func FetchCSRF(ctx context.Context, client *http.Client, fetchURL string) (strin
 	if err != nil {
 		return "", err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	tok := resp.Header.Get("X-CSRF-Token")
 	if tok == "" {
 		return "", fmt.Errorf("httpclient: no X-CSRF-Token in response (status %d)", resp.StatusCode)

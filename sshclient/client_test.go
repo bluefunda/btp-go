@@ -96,10 +96,10 @@ func sshFixture(t *testing.T, password string) (addr string, cleanup func()) {
 			go func(c net.Conn) {
 				conn, chans, reqs, err := ssh.NewServerConn(c, serverCfg)
 				if err != nil {
-					c.Close()
+					_ = c.Close()
 					return
 				}
-				defer conn.Close()
+				defer func() { _ = conn.Close() }()
 				go ssh.DiscardRequests(reqs)
 				for newChan := range chans {
 					newChan.Reject(ssh.UnknownChannelType, "not implemented") //nolint:errcheck
@@ -108,7 +108,7 @@ func sshFixture(t *testing.T, password string) (addr string, cleanup func()) {
 		}
 	}()
 
-	return ln.Addr().String(), func() { ln.Close(); <-done }
+	return ln.Addr().String(), func() { _ = ln.Close(); <-done }
 }
 
 // dialFixture dials the fixture server and returns the conn.
@@ -144,7 +144,7 @@ func TestDial_SuccessWithFakeServer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Dial() error: %v", err)
 	}
-	client.Close()
+	_ = client.Close()
 }
 
 func TestDial_WrongPasswordFails(t *testing.T) {
@@ -213,7 +213,7 @@ func TestDial_RetryOnTransientError(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Dial() error after retries: %v", err)
 	}
-	client.Close()
+	_ = client.Close()
 
 	if got := dialer.CallCount(); got != 3 {
 		t.Errorf("expected 3 Dial calls, got %d", got)
