@@ -8,7 +8,7 @@ require (
 	github.com/bluefunda/btp-go/destination v0.3.0
 	github.com/bluefunda/btp-go/xsuaa v0.1.3
 	github.com/pkg/sftp v1.13.13
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 )
 
 require (
